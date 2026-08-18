@@ -1,0 +1,214 @@
+---
+description: 年度报告 Vue UI 视觉规范。修改样式、布局、动画、新增页面时必须遵守；禁止套用通用 AI 模板 UI。
+globs: report-2024/**/*.vue, report-2023/**/*.css
+alwaysApply: false
+---
+
+# 年度报告 UI 规范（Anti-AI-Slop）
+
+本项目是 **Vue 3 + scoped CSS** 的微信年度报告 H5，审美是「星空渐变 + 暖粉紫 + 手写标题 + 大数字渐变字」，**不是** SaaS 后台、不是 Material、不是 Tailwind 默认风。
+
+改 UI 前必须先打开并**对照参照文件**，复制其 class 命名、字号阶梯、动画写法，而不是「重新设计」。
+
+## 参照文件（照抄模式）
+
+| 场景 | 参照文件 | 照抄什么 |
+|------|----------|----------|
+| 全屏星空背景 | `report-2024/single/src/compoents/Starry-sky.vue` | `radial-gradient` 天空、fixed 定位、`z-index: -100` |
+| 欢迎页布局 | `report-2024/single/src/compoents/Welcome.vue` | logo + 描述区、`Pacifico-Regular` 大标题、响应式断点 |
+| 数据统计页 | `report-2024/single/src/compoents/ChatData.vue` | `.tag-title` / `.tag-content` / `.tag-unit`、气泡背景 `.bg-bubbles` |
+| 关键词/词云页 | `report-2024/single/src/compoents/Keyword.vue` | 标题区 + chart 容器、词云配色 `color_list` |
+| 分享海报卡片 | `report-2024/single/src/compoents/Card.vue` | 卡片径向渐变、绝对定位排版、`.tag-template` |
+| 全局导航按钮 | `report-2024/single/src/App.vue` | `.welcome-button`、`.nextButton`、翻页交互 |
+| 双人版 | `report-2024/double/src/` 下同名组件 | 与 single 保持同一套 token，只改数据差异 |
+
+**规则**：新页面 = 选一个最接近的参照文件，复制其容器结构 + CSS 模式，再改文案/数据绑定。
+
+## 设计 Token（只能用这些，禁止自创色值）
+
+### 天空 / 卡片背景（径向渐变，两行写法保留第二行）
+
+```css
+/* 全页星空 — Starry-sky.vue */
+background: radial-gradient(220% 105% at top center, #1b2947 10%, #75517d 40%, #e96f92 65%, #f7f7b6);
+
+/* 分享卡片 — Card.vue */
+background: radial-gradient(220% 105% at top center, #75517d 40%, #e96f92 65%, #f7f7b6);
+```
+
+### 强调数字 / 过渡大字（渐变字，必须带 clip）
+
+```css
+background: linear-gradient(to right, #fffdd0, #d8efff);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+```
+
+词云等多色渐变可用：`linear-gradient(to right, #d8ddff, #feb47b, #ddffc2)`（见 Keyword.vue）
+
+### 工具面板按钮渐变（仅 Card 工具区）
+
+```css
+background-image: linear-gradient(to right, #a6c1ee, #fbc2eb);
+```
+
+### 正文 / 辅助色
+
+- 统计页标题字：白色 `color: white`，字体 `Microsoft YaHei`
+- 卡片内深色文案：`#333`
+- 卡片底部灰字：`#8f8383`
+- 气泡：`rgba(255, 255, 255, 0.15)` ~ `0.3`
+
+### 字体（禁止引入新字体族）
+
+| 用途 | font-family | 来源 |
+|------|-------------|------|
+| 昵称 / 大标题 / 数字 | `Pacifico-Regular` | `public/font/Pacifico-Regular.ttf`，组件内 `@font-face` |
+| 正文 / 标签 | `Microsoft YaHei` | 系统字体 |
+| 卡片标签 | `黑体` | Card.vue |
+| 版权小字 | `Arial, Helvetica, sans-serif` | Card.vue |
+
+```css
+@font-face {
+    font-family: "Pacifico-Regular";
+    src: url("../../public/font/Pacifico-Regular.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+```
+
+### 圆角
+
+- 卡片：`border-radius: 20px`
+- 头像：`50%`
+- 内容盒：`border-radius: 10px`
+- 欢迎按钮：`border-radius: 10rem`（App.vue 特有，勿滥用到其他组件）
+
+### 阴影
+
+- 卡片：`box-shadow: 0 0 30px rgba(0, 0, 0, 0.5)`
+- 头像：`box-shadow: 0 0 20px rgba(0, 0, 0, 0.5)`
+- 轻阴影：`box-shadow: 2px 2px 10px 0 rgba(0, 0, 0, 0.5)`（工具面板）
+
+### 入场动画（统一用 fadeIn，禁止换名）
+
+```css
+@keyframes fadeIn {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+}
+/* 用法：animation: fadeIn 1s; */
+```
+
+过渡页用 `fadeInOut`（见 ChatData.vue），不要发明 `slideUp`、`bounceIn` 等。
+
+### 布局模式
+
+- 全屏页容器：`height: 100vh` + `display: flex` + `justify-content: center` + `align-items: center`
+- 星空层：`position: fixed`，`z-index` 负值，**不要**改页面背景为纯白/纯黑
+- 统计 `.box`：宽约 `30%` 高 `64%`，移动端 `@media` 改 `80%`（照 ChatData 断点）
+- 翻页按钮：`position: absolute`，`z-index: 5`（App.vue）
+
+### 响应式断点（沿用现有，禁止新增随意断点）
+
+`1400px`、`720px`、`768px`、`480px`、`390px`、`400px`、`1080px` — 新样式写在对应 `@media` 内，与参照文件一致。
+
+## Class 命名（沿用现有，禁止 BEM/Tailwind）
+
+- `.tag-title` — 小标题（白字）
+- `.tag-content` — 大数字（渐变字或 bold）
+- `.tag-unit` — 单位
+- `.tag-template` — 卡片内标签名
+- `.stat-container` / `.box` / `.center-text` — 统计页
+- `.message-container` / `.message` — 欢迎页
+- `.card` / `.card-background` / `.card-container` — 海报
+
+**禁止**：`flex items-center gap-4`、`rounded-xl`、`bg-gray-100`、`text-slate-500` 等 Tailwind；禁止 `btn-primary`、`container mx-auto` 等通用名。
+
+## 技术约束
+
+- 样式写在组件 `<style scoped>` 内，**不要**新建全局 CSS 文件（除非用户明确要求）
+- **不要**引入 Tailwind、UnoCSS、Element Plus、Vant
+- **不要**从 Uiverse / CodePen 复制按钮特效到业务页（App.vue 的 `welcome-button` 已是例外）
+- 组件目录名是 `compoents`（历史拼写），**不要**「修正」为 `components`
+- 数据只改 `src/js/getdata.js`，不要在模板里硬编码展示数据
+- `single` 与 `double` 改 UI 时**同步**对应组件
+
+## 禁止清单（AI 垃圾 UI 特征）
+
+以下一旦出现即视为失败，必须重写：
+
+1. 紫色霓虹 / `#6366f1` / `#8b5cf6` 默认 Indigo 风
+2. 大面积纯白卡片 + 浅灰边框（`#f5f5f5`、`border: 1px solid #e5e7eb`）
+3. `rounded-2xl`、`backdrop-blur`、玻璃拟态导航栏
+4. 无来源的新 hex 颜色（凡不在上文 Token 表且不在参照文件中的色值）
+5. `Inter`、`Roboto`、`system-ui` 替换 Pacifico / 微软雅黑
+6. 把 `position: absolute` 海报布局改成普通 flex 流式排版
+7. 删除或替换 `Starry-sky` 星空背景
+8. 给全页加 `padding: 24px` 白底内容区（破坏沉浸式全屏）
+9. 用 emoji 当图标替代现有 `public/*.svg`
+10. 「优化」「现代化」「更美观」等无参照的自创 redesign
+
+## Good vs Bad
+
+### Bad（不要这样写）
+
+```vue
+<div class="max-w-md mx-auto p-6 bg-white rounded-2xl shadow-lg">
+  <h2 class="text-2xl font-semibold text-gray-800">聊天统计</h2>
+  <p class="text-4xl text-indigo-600 font-bold">14404</p>
+</div>
+```
+
+### Good（照 ChatData.vue）
+
+```vue
+<div class="stat-container">
+  <div class="box">
+    <div class="center-text">
+      <p class="tag-title">你给他们发送了</p>
+      <span class="tag-content">14404</span>
+      <span class="tag-unit">条消息</span>
+    </div>
+  </div>
+</div>
+```
+
+### Bad 渐变字
+
+```css
+.tag-content {
+  color: #7c3aed;
+  font-size: 3rem;
+}
+```
+
+### Good 渐变字
+
+```css
+.tag-content {
+  font-size: 36px;
+  background: linear-gradient(to right, #fffdd0, #d8efff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: 'Pacifico-Regular';
+  font-weight: bold;
+}
+```
+
+## 改 UI 的工作流
+
+1. 确认用户明确要求改 UI
+2. 选定上表中的一个参照文件并**先阅读**其 `<template>` + `<style>`
+3. 只改用户指定的区块；其余 template/style **原样保留**
+4. 改完自查：色值是否全部来自 Token 表或参照文件？字体是否未引入新族？动画是否仍是 fadeIn？
+5. 若改了 `single`，检查 `double` 是否需要同步
+
+## 用户常见指令对照
+
+| 用户说 | 你应该 |
+|--------|--------|
+| 只改数据 | 只动 `getdata.js` + script，零 CSS 改动 |
+| 对齐某页 | 复制参照页的容器 class 和 style 块 |
+| 移动端显示不好 | 只增/改 `@media`，照 ChatData/Welcome 断点 |
+| 更好看 / 现代化 | **拒绝全页重写**；列出 1～2 个可改点并请用户选参照页 |
